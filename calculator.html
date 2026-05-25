@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Calculator</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:monospace;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#050510;
+}
+
+/* Calculator box */
+.calculator{
+    width:240px;
+    padding:12px;
+    border:2px solid #00ff66;
+    border-radius:14px;
+    background:rgba(10,10,30,0.92);
+    box-shadow:0 0 15px #00ff66;
+}
+
+.title{
+    text-align:center;
+    margin-bottom:10px;
+    font-size:0.9rem;
+    color:#00ff66;
+    text-shadow:0 0 8px #00ff66;
+}
+
+/* DISPLAY */
+.display{
+    width:100%;
+    height:50px;
+    margin-bottom:12px;
+    padding:10px;
+
+    border-radius:10px;
+    background:#020208;
+
+    color:#00ff66;
+    font-size:1.3rem;
+    text-align:right;
+
+    box-shadow:0 0 10px #00ff66;
+    text-shadow:0 0 8px #00ff66;
+
+    overflow:hidden;
+    position:relative;
+}
+
+/* blinking underline cursor */
+.display.empty::after{
+    content:"_";
+    position:absolute;
+    right:10px;
+    bottom:8px;
+
+    color:#00ff66;
+    animation:blink 1s infinite;
+    text-shadow:0 0 8px #00ff66;
+}
+
+@keyframes blink{
+    0%,50%{opacity:1;}
+    51%,100%{opacity:0;}
+}
+
+/* BUTTONS */
+.buttons{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+}
+
+button{
+    height:45px;
+    border:none;
+    border-radius:10px;
+
+    background:#0f0f20;
+    color:#00ff66;
+
+    font-size:0.9rem;
+    cursor:pointer;
+
+    transition:0.15s;
+
+    box-shadow:0 0 4px #00ff66;
+}
+
+button:hover{
+    transform:translateY(-2px);
+    color:#66ff99;
+    box-shadow:0 0 12px #00ff66;
+}
+
+button:active{
+    transform:scale(0.95);
+}
+
+.equal{
+    background:#00ff66;
+    color:#000;
+}
+
+.clear{
+    background:#ff0033;
+    color:white;
+}
+</style>
+</head>
+<body>
+
+<div class="calculator">
+
+    <div class="title">Calculator</div>
+
+    <div class="display empty" id="display"></div>
+
+    <div class="buttons">
+
+        <button class="clear" onclick="clearDisplay()">C</button>
+        <button onclick="appendValue('/')">÷</button>
+        <button onclick="appendValue('*')">×</button>
+        <button onclick="appendValue('-')">−</button>
+
+        <button onclick="appendValue('7')">7</button>
+        <button onclick="appendValue('8')">8</button>
+        <button onclick="appendValue('9')">9</button>
+        <button onclick="appendValue('+')">+</button>
+
+        <button onclick="appendValue('4')">4</button>
+        <button onclick="appendValue('5')">5</button>
+        <button onclick="appendValue('6')">6</button>
+        <button onclick="appendValue('.')">.</button>
+
+        <button onclick="appendValue('1')">1</button>
+        <button onclick="appendValue('2')">2</button>
+        <button onclick="appendValue('3')">3</button>
+        <button class="equal" onclick="calculate()">=</button>
+
+        <button style="grid-column:span 4;" onclick="appendValue('0')">0</button>
+
+    </div>
+
+</div>
+
+<script>
+const display = document.getElementById("display");
+
+let justCalculated = false;
+
+/* update cursor visibility */
+function updateCursor(){
+    if(display.innerText === ""){
+        display.classList.add("empty");
+    }else{
+        display.classList.remove("empty");
+    }
+}
+
+function appendValue(v){
+
+    if(justCalculated){
+        display.innerText = "";
+        justCalculated = false;
+    }
+
+    if(display.innerText === "ERROR" || display.innerText === "∞"){
+        display.innerText = "";
+    }
+
+    display.innerText += v;
+    updateCursor();
+}
+
+/* clean leading zeros */
+function cleanExpression(expr){
+    return expr.replace(/\b0+(\d)/g, "$1");
+}
+
+function calculate(){
+
+    if(display.innerText.trim() === ""){
+        return;
+    }
+
+    try{
+
+        let expr = cleanExpression(display.innerText);
+
+        let result = Function('"use strict";return(' + expr + ')')();
+
+        display.innerText = !isFinite(result) ? "∞" : result;
+
+        justCalculated = true;
+        updateCursor();
+
+    }catch{
+        display.innerText = "ERROR";
+        justCalculated = true;
+        updateCursor();
+    }
+}
+
+function clearDisplay(){
+    display.innerText = "";
+    justCalculated = false;
+    updateCursor();
+}
+
+/* keyboard */
+document.addEventListener("keydown", (e)=>{
+
+    if("0123456789+-*/.".includes(e.key)){
+        appendValue(e.key);
+    }
+
+    if(e.key === "Enter"){
+        calculate();
+    }
+
+    if(e.key === "Backspace"){
+        display.innerText = display.innerText.slice(0,-1);
+        updateCursor();
+    }
+
+    if(e.key.toLowerCase() === "c" || e.key === "Escape"){
+        clearDisplay();
+    }
+
+});
+
+updateCursor();
+</script>
+
+</body>
+</html>
